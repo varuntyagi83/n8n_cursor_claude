@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#0a0a0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>n8n + AI Platforms | Complete Integration Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --accent-orange: #ff6b35;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-pink: #ec4899;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --gradient-1: linear-gradient(135deg, #ff6b35 0%, #ec4899 100%);
+            --gradient-2: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+            --gradient-3: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Fix iOS momentum scrolling */
+        .mobile-menu {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 2rem;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-orange);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            height: 3px;
+            background: var(--gradient-1);
+            z-index: 999;
+            transition: width 0.3s;
+        }
+
+        /* Slide Container */
+        .slides-container {
+            padding-top: 80px;
+        }
+
+        .slide {
+            min-height: 100vh;
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Hero Slide */
+        .hero-slide {
+            background: radial-gradient(ellipse at top right, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom left, rgba(255, 107, 53, 0.15) 0%, transparent 50%),
+                        var(--bg-primary);
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title span {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin-bottom: 3rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Section Headers */
+        .section-header {
+            margin-bottom: 3rem;
+        }
+
+        .section-number {
+            font-size: 0.9rem;
+            color: var(--accent-orange);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 107, 53, 0.3);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon.orange { background: rgba(255, 107, 53, 0.15); }
+        .card-icon.purple { background: rgba(139, 92, 246, 0.15); }
+        .card-icon.cyan { background: rgba(6, 182, 212, 0.15); }
+        .card-icon.green { background: rgba(16, 185, 129, 0.15); }
+        .card-icon.pink { background: rgba(236, 72, 153, 0.15); }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Analogy Box */
+        .analogy-box {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .analogy-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .analogy-icon {
+            font-size: 2rem;
+        }
+
+        .analogy-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .analogy-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .analogy-highlight {
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .code-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .code-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .code-copy {
+            background: none;
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+
+        .code-copy:hover {
+            background: var(--accent-orange);
+            color: white;
+            border-color: var(--accent-orange);
+        }
+
+        .code-content {
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            overflow-x: auto;
+        }
+
+        .code-content .comment { color: #6b7280; }
+        .code-content .string { color: #10b981; }
+        .code-content .keyword { color: #ec4899; }
+        .code-content .property { color: #8b5cf6; }
+        .code-content .value { color: #06b6d4; }
+
+        /* Interactive Demo */
+        .demo-container {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .demo-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .demo-tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .demo-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .demo-tab.active {
+            color: var(--accent-orange);
+            border-bottom-color: var(--accent-orange);
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .demo-content {
+            padding: 2rem;
+            min-height: 300px;
+        }
+
+        .demo-panel {
+            display: none;
+        }
+
+        .demo-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: var(--glass-bg);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .comparison-table th {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .comparison-table th:first-child {
+            color: var(--text-primary);
+        }
+
+        .comparison-table td {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .comparison-table td:first-child {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .rating {
+            display: flex;
+            gap: 4px;
+        }
+
+        .rating-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--glass-border);
+        }
+
+        .rating-dot.filled.orange { background: var(--accent-orange); }
+        .rating-dot.filled.purple { background: var(--accent-purple); }
+        .rating-dot.filled.cyan { background: var(--accent-cyan); }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge.excellent { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .badge.good { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+        .badge.moderate { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+        .badge.limited { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 3rem;
+            margin: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gradient-1);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.5rem;
+            top: 0.3rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            border: 4px solid var(--bg-primary);
+        }
+
+        .timeline-step {
+            font-size: 0.8rem;
+            color: var(--accent-orange);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-text {
+            color: var(--text-secondary);
+        }
+
+        /* Pros/Cons */
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .pros-list, .cons-list {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .pros-list {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .cons-list {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .list-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .list-header-icon {
+            font-size: 1.5rem;
+        }
+
+        .list-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .pros-list .list-header h3 { color: #10b981; }
+        .cons-list .list-header h3 { color: #ef4444; }
+
+        .list-items {
+            list-style: none;
+        }
+
+        .list-items li {
+            padding: 0.75rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .list-items li:last-child {
+            border-bottom: none;
+        }
+
+        .list-items li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 1.1rem;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .pros-list .list-items li::before { background: #10b981; }
+        .cons-list .list-items li::before { background: #ef4444; }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .bar-item {
+            display: grid;
+            grid-template-columns: 150px 1fr 60px;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .bar-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .bar-track {
+            height: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 1s ease;
+        }
+
+        .bar-fill.orange { background: var(--gradient-1); }
+        .bar-fill.purple { background: var(--gradient-2); }
+        .bar-fill.cyan { background: var(--gradient-3); }
+
+        .bar-value {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        /* Workflow Diagram */
+        .workflow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 2rem 0;
+            padding: 2rem;
+        }
+
+        .workflow-node {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            min-width: 150px;
+            transition: all 0.3s;
+        }
+
+        .workflow-node:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+        }
+
+        .workflow-node-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .workflow-node-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .workflow-arrow {
+            font-size: 1.5rem;
+            color: var(--accent-orange);
+        }
+
+        /* Tip Box */
+        .tip-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .tip-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tip-icon {
+            font-size: 1.3rem;
+        }
+
+        .tip-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tip-content {
+            color: var(--text-secondary);
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(255, 107, 53, 0.1) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .warning-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .warning-icon {
+            font-size: 1.3rem;
+        }
+
+        .warning-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fbbf24;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .warning-content {
+            color: var(--text-secondary);
+        }
+
+        /* Interactive Accordion */
+        .accordion {
+            margin: 2rem 0;
+        }
+
+        .accordion-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .accordion-header:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .accordion-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .accordion-icon {
+            transition: transform 0.3s;
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .accordion-item.active .accordion-content {
+            padding: 0 1.5rem 1.5rem;
+            max-height: 1000px;
+        }
+
+        .accordion-content p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* Use Case Cards */
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .use-case-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .use-case-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .use-case-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .use-case-badge.cursor { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+        .use-case-badge.claude { background: rgba(255, 107, 53, 0.2); color: #ff6b35; }
+        .use-case-badge.n8n { background: rgba(6, 182, 212, 0.2); color: #06b6d4; }
+
+        .use-case-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .use-case-body {
+            padding: 1.5rem;
+        }
+
+        .use-case-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .use-case-features {
+            list-style: none;
+        }
+
+        .use-case-features li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .use-case-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        /* Floating Elements */
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .float-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(139, 92, 246, 0.1);
+            top: 10%;
+            right: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .float-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 107, 53, 0.1);
+            bottom: 20%;
+            left: -50px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--glass-border);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .footer-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-link:hover {
+            color: var(--accent-orange);
+        }
+
+        /* Responsive - Tablet */
+        @media (max-width: 1024px) {
+            .slide {
+                padding: 3rem 1.5rem;
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .use-case-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-table {
+                font-size: 0.85rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 1rem;
+            }
+        }
+
+        /* Responsive - Mobile */
+        @media (max-width: 768px) {
+            .nav {
+                padding: 0.75rem 1rem;
+            }
+
+            .nav-logo {
+                font-size: 1.2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .slides-container {
+                padding-top: 60px;
+            }
+
+            .slide {
+                padding: 2rem 1rem;
+                min-height: auto;
+            }
+
+            .hero-slide {
+                min-height: 100vh;
+                padding-top: 4rem;
+            }
+
+            .hero-title {
+                font-size: clamp(2rem, 10vw, 3.5rem);
+                margin-bottom: 1rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+                margin-bottom: 2rem;
+            }
+
+            .hero-stats {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+
+            .stat-number {
+                font-size: 1.8rem;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+                letter-spacing: 1px;
+            }
+
+            .section-header {
+                margin-bottom: 2rem;
+            }
+
+            .section-number {
+                font-size: 0.8rem;
+            }
+
+            .section-title {
+                font-size: clamp(1.5rem, 6vw, 2.5rem);
+            }
+
+            .section-subtitle {
+                font-size: 1rem;
+            }
+
+            /* Cards Mobile */
+            .card-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .card-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .card-title {
+                font-size: 1.1rem;
+            }
+
+            .card-text {
+                font-size: 0.9rem;
+            }
+
+            /* Analogy Box Mobile */
+            .analogy-box {
+                padding: 1.5rem;
+                margin: 1.5rem 0;
+            }
+
+            .analogy-content {
+                font-size: 1rem;
+                line-height: 1.7;
+            }
+
+            /* Code Blocks Mobile */
+            .code-block {
+                margin: 1rem 0;
+                border-radius: 10px;
+            }
+
+            .code-header {
+                padding: 0.5rem 0.75rem;
+            }
+
+            .code-title {
+                font-size: 0.75rem;
+            }
+
+            .code-copy {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.7rem;
+            }
+
+            .code-content {
+                padding: 1rem;
+                font-size: 0.75rem;
+                line-height: 1.6;
+            }
+
+            /* Demo Container Mobile */
+            .demo-container {
+                border-radius: 12px;
+                margin: 1.5rem 0;
+            }
+
+            .demo-tabs {
+                flex-wrap: wrap;
+            }
+
+            .demo-tab {
+                padding: 0.75rem 1rem;
+                font-size: 0.8rem;
+                flex: 1;
+                min-width: 80px;
+                text-align: center;
+            }
+
+            .demo-content {
+                padding: 1.5rem 1rem;
+                min-height: auto;
+            }
+
+            /* Comparison Table Mobile */
+            .comparison-table {
+                display: block;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 12px;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 0.75rem;
+                font-size: 0.8rem;
+                white-space: nowrap;
+            }
+
+            .badge {
+                padding: 0.2rem 0.5rem;
+                font-size: 0.65rem;
+            }
+
+            .rating-dot {
+                width: 8px;
+                height: 8px;
+            }
+
+            /* Timeline Mobile */
+            .timeline {
+                padding-left: 2rem;
+            }
+
+            .timeline::before {
+                left: 6px;
+            }
+
+            .timeline-item::before {
+                left: -1.85rem;
+                width: 16px;
+                height: 16px;
+            }
+
+            .timeline-step {
+                font-size: 0.75rem;
+            }
+
+            .timeline-title {
+                font-size: 1.1rem;
+            }
+
+            .timeline-text {
+                font-size: 0.9rem;
+            }
+
+            /* Pros/Cons Mobile */
+            .pros-cons {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .pros-list, .cons-list {
+                padding: 1.5rem;
+            }
+
+            .list-header h3 {
+                font-size: 1rem;
+            }
+
+            .list-items li {
+                font-size: 0.9rem;
+                padding: 0.5rem 0;
+                padding-left: 1.25rem;
+            }
+
+            /* Chart Container Mobile */
+            .chart-container {
+                padding: 1.5rem 1rem;
+            }
+
+            .chart-title {
+                font-size: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .bar-chart {
+                gap: 1rem;
+            }
+
+            .bar-item {
+                grid-template-columns: 1fr;
+                gap: 0.3rem;
+            }
+
+            .bar-label {
+                font-size: 0.85rem;
+            }
+
+            .bar-track {
+                height: 20px;
+            }
+
+            .bar-value {
+                text-align: left;
+                font-size: 0.9rem;
+            }
+
+            /* Workflow Diagram Mobile */
+            .workflow-diagram {
+                flex-direction: column;
+                padding: 1rem;
+                gap: 0.5rem;
+            }
+
+            .workflow-node {
+                min-width: 120px;
+                padding: 1rem;
+            }
+
+            .workflow-node-icon {
+                font-size: 1.5rem;
+            }
+
+            .workflow-node-label {
+                font-size: 0.8rem;
+            }
+
+            .workflow-arrow {
+                transform: rotate(90deg);
+                font-size: 1.2rem;
+            }
+
+            /* Tip/Warning Boxes Mobile */
+            .tip-box, .warning-box {
+                padding: 1rem;
+                margin: 1rem 0;
+                border-radius: 10px;
+            }
+
+            .tip-header, .warning-header {
+                margin-bottom: 0.5rem;
+            }
+
+            .tip-icon, .warning-icon {
+                font-size: 1.1rem;
+            }
+
+            .tip-label, .warning-label {
+                font-size: 0.75rem;
+            }
+
+            .tip-content, .warning-content {
+                font-size: 0.9rem;
+            }
+
+            /* Accordion Mobile */
+            .accordion-header {
+                padding: 1rem;
+            }
+
+            .accordion-title {
+                font-size: 0.95rem;
+                gap: 0.75rem;
+            }
+
+            .accordion-content {
+                padding: 0 1rem;
+            }
+
+            .accordion-item.active .accordion-content {
+                padding: 0 1rem 1rem;
+            }
+
+            /* Use Case Cards Mobile */
+            .use-case-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .use-case-header {
+                padding: 1rem;
+            }
+
+            .use-case-badge {
+                font-size: 0.7rem;
+            }
+
+            .use-case-title {
+                font-size: 1.1rem;
+            }
+
+            .use-case-body {
+                padding: 1rem;
+            }
+
+            .use-case-description {
+                font-size: 0.9rem;
+            }
+
+            .use-case-features li {
+                font-size: 0.85rem;
+                padding: 0.4rem 0;
+            }
+
+            /* Floating Elements - hide on mobile for performance */
+            .floating-element {
+                opacity: 0.5;
+                filter: blur(80px);
+            }
+
+            /* Footer Mobile */
+            .footer {
+                padding: 2rem 1rem;
+            }
+
+            .footer-title {
+                font-size: 1.2rem;
+            }
+
+            .footer-text {
+                font-size: 0.9rem;
+            }
+
+            .footer-links {
+                gap: 1rem;
+                flex-direction: column;
+            }
+
+            /* Summary Slide CTAs Mobile */
+            .slide:last-of-type .card-grid + div {
+                margin-top: 2rem !important;
+            }
+
+            .slide:last-of-type a {
+                padding: 0.85rem 1.5rem !important;
+                font-size: 0.9rem !important;
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* Responsive - Small Mobile */
+        @media (max-width: 480px) {
+            .nav-logo {
+                font-size: 1rem;
+            }
+
+            .hero-title {
+                font-size: 1.8rem;
+            }
+
+            .hero-stats {
+                gap: 1rem;
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.4rem;
+            }
+
+            .card {
+                padding: 1.25rem;
+            }
+
+            .code-content {
+                font-size: 0.7rem;
+            }
+
+            .demo-tab {
+                padding: 0.6rem 0.75rem;
+                font-size: 0.75rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 0.5rem;
+                font-size: 0.7rem;
+            }
+
+            .analogy-box {
+                padding: 1rem;
+            }
+
+            .analogy-title {
+                font-size: 0.9rem;
+            }
+
+            .analogy-content {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Touch-friendly improvements */
+        @media (hover: none) and (pointer: coarse) {
+            .card:hover,
+            .workflow-node:hover {
+                transform: none;
+            }
+
+            .demo-tab {
+                min-height: 44px;
+            }
+
+            .accordion-header {
+                min-height: 48px;
+            }
+
+            .code-copy {
+                min-height: 32px;
+                min-width: 60px;
+            }
+        }
+
+        /* Landscape phone */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .hero-slide {
+                min-height: auto;
+                padding: 2rem 1rem;
+            }
+
+            .hero-title {
+                font-size: 1.8rem;
+            }
+
+            .hero-stats {
+                display: flex;
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Scroll Animations */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="nav-logo">n8n + AI Integration</div>
+            <ul class="nav-links">
+                <li><a href="javascript:void(0)" onclick="scrollToSection('overview')">Overview</a></li>
+                <li><a href="javascript:void(0)" onclick="scrollToSection('setup')">Setup</a></li>
+                <li><a href="javascript:void(0)" onclick="scrollToSection('comparison')">Comparison</a></li>
+                <li><a href="javascript:void(0)" onclick="scrollToSection('use-cases')">Use Cases</a></li>
+            </ul>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay" onclick="toggleMobileMenu()"></div>
+    <div class="mobile-menu" id="mobileMenu">
+        <ul class="mobile-nav-links">
+            <li><a href="javascript:void(0)" onclick="scrollToSection('hero'); toggleMobileMenu();">🏠 Home</a></li>
+            <li><a href="javascript:void(0)" onclick="scrollToSection('overview'); toggleMobileMenu();">📖 Overview</a></li>
+            <li><a href="javascript:void(0)" onclick="scrollToSection('setup'); toggleMobileMenu();">🔧 Setup Guides</a></li>
+            <li><a href="javascript:void(0)" onclick="scrollToSection('comparison'); toggleMobileMenu();">📊 Comparison</a></li>
+            <li><a href="javascript:void(0)" onclick="scrollToSection('use-cases'); toggleMobileMenu();">🎯 Use Cases</a></li>
+        </ul>
+    </div>
+
+    <style>
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 28px;
+            height: 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 1001;
+        }
+
+        .hamburger-line {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu-btn.active .hamburger-line:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .mobile-menu-btn.active .hamburger-line:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-btn.active .hamburger-line:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        /* Mobile Menu Overlay */
+        .mobile-menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 998;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .mobile-menu-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--glass-border);
+            z-index: 999;
+            padding: 80px 0 2rem;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .mobile-menu.active {
+            right: 0;
+        }
+
+        .mobile-nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .mobile-nav-links li {
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .mobile-nav-links a {
+            display: block;
+            padding: 1.25rem 1.5rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav-links a:hover,
+        .mobile-nav-links a:active {
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--accent-orange);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+            }
+        }
+    </style>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Slides Container -->
+    <div class="slides-container">
+        <!-- Slide 1: Hero -->
+        <section class="slide hero-slide" id="hero">
+            <div class="floating-element float-1"></div>
+            <div class="floating-element float-2"></div>
+            <div class="slide-content">
+                <h1 class="hero-title animate-on-scroll">
+                    Supercharge Your<br>
+                    <span>n8n Workflows</span><br>
+                    with AI
+                </h1>
+                <p class="hero-subtitle animate-on-scroll">
+                    A comprehensive guide to integrating Cursor AI, Claude Code, and n8nAI 
+                    for building intelligent, production-ready automation workflows.
+                </p>
+                <div class="hero-stats animate-on-scroll">
+                    <div class="stat-item">
+                        <div class="stat-number">545+</div>
+                        <div class="stat-label">n8n Nodes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">2,646</div>
+                        <div class="stat-label">Workflow Templates</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">95%</div>
+                        <div class="stat-label">Time Saved</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">3min</div>
+                        <div class="stat-label">vs 45min Manual</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: What is MCP? -->
+        <section class="slide" id="overview">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">01 — Understanding the Foundation</div>
+                    <h2 class="section-title">What is the Model Context Protocol?</h2>
+                    <p class="section-subtitle">The universal translator between AI assistants and your tools</p>
+                </div>
+
+                <div class="analogy-box animate-on-scroll">
+                    <div class="analogy-header">
+                        <span class="analogy-icon">🔌</span>
+                        <span class="analogy-title">Think of it like this</span>
+                    </div>
+                    <div class="analogy-content">
+                        Imagine you're at an international airport with people speaking hundreds of different languages. 
+                        <span class="analogy-highlight">MCP is like having a universal translator headset</span> that instantly 
+                        converts any language into one you understand. Before MCP, every AI integration with a tool 
+                        needed custom coding — like hiring a new translator for each language. Now, 
+                        <span class="analogy-highlight">one protocol speaks to all tools</span>.
+                    </div>
+                </div>
+
+                <div class="card-grid animate-on-scroll">
+                    <div class="card">
+                        <div class="card-icon orange">🎯</div>
+                        <h3 class="card-title">Single Protocol, Infinite Connections</h3>
+                        <p class="card-text">Connect your AI assistant to databases, APIs, documentation, and workflows through one standardized interface — no custom integrations needed.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple">🧠</div>
+                        <h3 class="card-title">Context-Aware Intelligence</h3>
+                        <p class="card-text">AI can now understand your exact database schema, existing patterns, and team standards — generating production-ready code on the first try.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon cyan">⚡</div>
+                        <h3 class="card-title">Real-Time Data Access</h3>
+                        <p class="card-text">Query live data, fetch documentation, and interact with external services in real-time — all from within your AI conversation.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: The Three Platforms -->
+        <section class="slide" style="background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.08) 0%, transparent 70%), var(--bg-primary);">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">02 — Meet the Players</div>
+                    <h2 class="section-title">Three AI Platforms for n8n</h2>
+                    <p class="section-subtitle">Each with unique strengths for different workflows</p>
+                </div>
+
+                <div class="card-grid animate-on-scroll">
+                    <div class="card" style="border-color: rgba(139, 92, 246, 0.3);">
+                        <div class="card-icon purple">💜</div>
+                        <h3 class="card-title">Cursor AI</h3>
+                        <p class="card-text" style="margin-bottom: 1rem;">AI-powered IDE that transforms how you write code. Perfect for developers who want AI integrated directly into their coding environment.</p>
+                        <ul class="use-case-features">
+                            <li>Visual code editor with AI assistance</li>
+                            <li>Tab completion predictions</li>
+                            <li>Multi-file context understanding</li>
+                            <li>MCP integration for external tools</li>
+                        </ul>
+                    </div>
+                    <div class="card" style="border-color: rgba(255, 107, 53, 0.3);">
+                        <div class="card-icon orange">🧡</div>
+                        <h3 class="card-title">Claude Code</h3>
+                        <p class="card-text" style="margin-bottom: 1rem;">Command-line AI coding agent that understands your entire codebase. Best for terminal-native developers and complex automation tasks.</p>
+                        <ul class="use-case-features">
+                            <li>Full codebase understanding</li>
+                            <li>Autonomous task completion</li>
+                            <li>Git-aware operations</li>
+                            <li>Direct n8n MCP integration</li>
+                        </ul>
+                    </div>
+                    <div class="card" style="border-color: rgba(6, 182, 212, 0.3);">
+                        <div class="card-icon cyan">💎</div>
+                        <h3 class="card-title">n8n AI (Built-in)</h3>
+                        <p class="card-text" style="margin-bottom: 1rem;">Native AI capabilities within n8n's visual interface. Ideal for non-technical users building AI-powered workflows visually.</p>
+                        <ul class="use-case-features">
+                            <li>Visual drag-and-drop interface</li>
+                            <li>Pre-built AI agent templates</li>
+                            <li>LangChain integration</li>
+                            <li>No coding required</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="analogy-box animate-on-scroll" style="margin-top: 3rem;">
+                    <div class="analogy-header">
+                        <span class="analogy-icon">🚗</span>
+                        <span class="analogy-title">The Car Analogy</span>
+                    </div>
+                    <div class="analogy-content">
+                        <span class="analogy-highlight">n8n AI is like an automatic transmission car</span> — easy to drive, great for most situations, 
+                        but limited control. <span class="analogy-highlight">Cursor AI is a high-performance sports car with smart assist</span> — powerful, visual feedback, 
+                        and perfect for iterative refinement. <span class="analogy-highlight">Claude Code is a rally car with voice commands</span> — hands-free power, 
+                        autonomous navigation, ideal for complex terrain. Both Cursor and Claude Code offer elite performance — just different driving styles.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: How It Works -->
+        <section class="slide" id="how-it-works">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">03 — The Magic Behind the Scenes</div>
+                    <h2 class="section-title">How MCP Enables AI + n8n</h2>
+                    <p class="section-subtitle">A visual journey from prompt to workflow</p>
+                </div>
+
+                <div class="workflow-diagram animate-on-scroll">
+                    <div class="workflow-node">
+                        <div class="workflow-node-icon">💬</div>
+                        <div class="workflow-node-label">Your Prompt</div>
+                    </div>
+                    <div class="workflow-arrow">→</div>
+                    <div class="workflow-node">
+                        <div class="workflow-node-icon">🤖</div>
+                        <div class="workflow-node-label">AI Assistant</div>
+                    </div>
+                    <div class="workflow-arrow">→</div>
+                    <div class="workflow-node" style="border-color: var(--accent-purple);">
+                        <div class="workflow-node-icon">🔗</div>
+                        <div class="workflow-node-label">MCP Server</div>
+                    </div>
+                    <div class="workflow-arrow">→</div>
+                    <div class="workflow-node">
+                        <div class="workflow-node-icon">📚</div>
+                        <div class="workflow-node-label">n8n Knowledge</div>
+                    </div>
+                    <div class="workflow-arrow">→</div>
+                    <div class="workflow-node" style="border-color: var(--accent-green);">
+                        <div class="workflow-node-icon">⚡</div>
+                        <div class="workflow-node-label">Perfect Workflow</div>
+                    </div>
+                </div>
+
+                <div class="demo-container animate-on-scroll">
+                    <div class="demo-tabs">
+                        <button class="demo-tab active" onclick="showDemoPanel('old')">❌ Without MCP</button>
+                        <button class="demo-tab" onclick="showDemoPanel('new')">✅ With MCP</button>
+                    </div>
+                    <div class="demo-content">
+                        <div class="demo-panel active" id="demo-old">
+                            <h4 style="color: #ef4444; margin-bottom: 1rem;">The Old Way: Guesswork & Frustration</h4>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-title">prompt.txt</span>
+                                </div>
+                                <div class="code-content">
+<span class="comment">// You ask: "Create a HackerNews scraper workflow"</span>
+
+<span class="comment">// AI generates:</span>
+{
+  "<span class="property">nodes</span>": [{
+    "<span class="property">type</span>": "<span class="string">hackernews</span>"  <span class="comment">// ❌ Wrong! It's "n8n-nodes-base.hackerNews"</span>
+  }],
+  "<span class="property">trigger</span>": "<span class="string">schedule</span>"  <span class="comment">// ❌ Wrong! It's "scheduleTrigger"</span>
+}
+
+<span class="comment">// Result: 6 configuration errors</span>
+<span class="comment">// Time spent: 45 minutes debugging</span>
+                                </div>
+                            </div>
+                            <p style="color: var(--text-secondary); margin-top: 1rem;">
+                                The AI was "guessing" based on general training data. Node names were wrong, 
+                                properties were missing, and configurations didn't match n8n's actual conventions.
+                            </p>
+                        </div>
+                        <div class="demo-panel" id="demo-new">
+                            <h4 style="color: #10b981; margin-bottom: 1rem;">The New Way: Precision & Speed</h4>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-title">prompt.txt</span>
+                                </div>
+                                <div class="code-content">
+<span class="comment">// You ask: "Create a HackerNews scraper workflow"</span>
+
+<span class="comment">// MCP provides the AI with:</span>
+<span class="comment">// ✓ Exact node type: "n8n-nodes-base.hackerNews"</span>
+<span class="comment">// ✓ All available properties and operations</span>
+<span class="comment">// ✓ 2,646 real workflow examples to reference</span>
+
+<span class="comment">// AI generates:</span>
+{
+  "<span class="property">nodes</span>": [{
+    "<span class="property">type</span>": "<span class="string">n8n-nodes-base.hackerNews</span>",
+    "<span class="property">parameters</span>": {
+      "<span class="property">resource</span>": "<span class="string">article</span>",
+      "<span class="property">operation</span>": "<span class="string">getAll</span>",
+      "<span class="property">limit</span>": <span class="value">10</span>
+    }
+  }]
+}
+
+<span class="comment">// Result: Zero errors</span>
+<span class="comment">// Time spent: 3 minutes</span>
+                                </div>
+                            </div>
+                            <p style="color: var(--text-secondary); margin-top: 1rem;">
+                                With MCP, the AI has access to complete n8n documentation, 545+ node schemas, 
+                                and thousands of real-world examples. It generates production-ready code on the first try.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Cursor AI Setup -->
+        <section class="slide" id="setup" style="background: radial-gradient(ellipse at bottom right, rgba(139, 92, 246, 0.08) 0%, transparent 70%), var(--bg-primary);">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">04 — Setup Guide: Cursor AI</div>
+                    <h2 class="section-title">Configuring Cursor with n8n MCP</h2>
+                    <p class="section-subtitle">Visual IDE meets workflow automation</p>
+                </div>
+
+                <div class="timeline animate-on-scroll">
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 1</div>
+                        <h4 class="timeline-title">Download and Install Cursor</h4>
+                        <p class="timeline-text">Get the AI-powered IDE from the official website.</p>
+                        <div class="tip-box">
+                            <div class="tip-header">
+                                <span class="tip-icon">🌐</span>
+                                <span class="tip-label">Download Link</span>
+                            </div>
+                            <div class="tip-content">
+                                Visit <strong><a href="https://cursor.com" target="_blank" style="color: var(--accent-purple);">cursor.com</a></strong> and download for your operating system (Windows, macOS, or Linux). 
+                                The installation is straightforward with guided prompts.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 2</div>
+                        <h4 class="timeline-title">Open MCP Configuration</h4>
+                        <p class="timeline-text">Navigate to Cursor Settings → Tools & Integrations → Add MCP Server, or edit the config file directly.</p>
+                        <div class="tip-box">
+                            <div class="tip-header">
+                                <span class="tip-icon">📁</span>
+                                <span class="tip-label">Config File Locations</span>
+                            </div>
+                            <div class="tip-content">
+                                <strong>Global:</strong> <code>~/.cursor/mcp.json</code><br>
+                                <strong>Project:</strong> <code>.cursor/mcp.json</code> (in your project root)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 3</div>
+                        <h4 class="timeline-title">Add n8n-MCP Configuration</h4>
+                        <p class="timeline-text">Use the official <a href="https://github.com/czlonkowski/n8n-mcp" target="_blank" style="color: var(--accent-purple);">czlonkowski/n8n-mcp</a> package.</p>
+                        <div class="code-block" style="margin-top: 1rem;">
+                            <div class="code-header">
+                                <span class="code-title">~/.cursor/mcp.json (Basic - Documentation Only)</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <div class="code-content">
+{
+  "<span class="property">mcpServers</span>": {
+    "<span class="property">n8n-mcp</span>": {
+      "<span class="property">command</span>": "<span class="string">npx</span>",
+      "<span class="property">args</span>": ["<span class="string">n8n-mcp</span>"],
+      "<span class="property">env</span>": {
+        "<span class="property">MCP_MODE</span>": "<span class="string">stdio</span>",
+        "<span class="property">LOG_LEVEL</span>": "<span class="string">error</span>",
+        "<span class="property">DISABLE_CONSOLE_OUTPUT</span>": "<span class="string">true</span>"
+      }
+    }
+  }
+}
+                            </div>
+                        </div>
+                        <div class="code-block" style="margin-top: 1rem;">
+                            <div class="code-header">
+                                <span class="code-title">Full Configuration (with n8n Management)</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <div class="code-content">
+{
+  "<span class="property">mcpServers</span>": {
+    "<span class="property">n8n-mcp</span>": {
+      "<span class="property">command</span>": "<span class="string">npx</span>",
+      "<span class="property">args</span>": ["<span class="string">n8n-mcp</span>"],
+      "<span class="property">env</span>": {
+        "<span class="property">MCP_MODE</span>": "<span class="string">stdio</span>",
+        "<span class="property">LOG_LEVEL</span>": "<span class="string">error</span>",
+        "<span class="property">DISABLE_CONSOLE_OUTPUT</span>": "<span class="string">true</span>",
+        "<span class="property">N8N_API_URL</span>": "<span class="string">https://your-n8n-instance.com</span>",
+        "<span class="property">N8N_API_KEY</span>": "<span class="string">your-api-key-here</span>"
+      }
+    }
+  }
+}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 4</div>
+                        <h4 class="timeline-title">Restart Cursor & Verify</h4>
+                        <p class="timeline-text">Restart Cursor for changes to take effect, then verify the connection.</p>
+                        <div class="tip-box">
+                            <div class="tip-header">
+                                <span class="tip-icon">✅</span>
+                                <span class="tip-label">Verification</span>
+                            </div>
+                            <div class="tip-content">
+                                After restarting, the server indicator should turn <strong style="color: #10b981;">green</strong>. 
+                                Test by pressing <code>Ctrl+L</code> (or <code>Cmd+L</code> on Mac) and asking: <em>"Search for HTTP request nodes in n8n"</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analogy-box animate-on-scroll">
+                    <div class="analogy-header">
+                        <span class="analogy-icon">🎮</span>
+                        <span class="analogy-title">Why Cursor for n8n?</span>
+                    </div>
+                    <div class="analogy-content">
+                        Cursor is like having a <span class="analogy-highlight">co-pilot who can see your entire codebase</span>. 
+                        With n8n-MCP, that co-pilot also knows every n8n node, every configuration option, and thousands 
+                        of workflow examples. It's like giving your navigator a GPS with real-time traffic data instead of a paper map.
+                    </div>
+                </div>
+
+                <div class="tip-box animate-on-scroll">
+                    <div class="tip-header">
+                        <span class="tip-icon">🐳</span>
+                        <span class="tip-label">Docker Alternative</span>
+                    </div>
+                    <div class="tip-content">
+                        You can also use Docker instead of npx: Replace <code>"command": "npx"</code> with <code>"command": "docker"</code> and 
+                        <code>"args": ["n8n-mcp"]</code> with <code>"args": ["run", "-i", "--rm", "--init", "-e", "MCP_MODE=stdio", "ghcr.io/czlonkowski/n8n-mcp:latest"]</code>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Claude Code Setup -->
+        <section class="slide" style="background: radial-gradient(ellipse at bottom right, rgba(255, 107, 53, 0.08) 0%, transparent 70%), var(--bg-primary);">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">05 — Setup Guide: Claude Code</div>
+                    <h2 class="section-title">Installing Claude Code + n8n MCP</h2>
+                    <p class="section-subtitle">From zero to AI-powered automation in 10 minutes</p>
+                </div>
+
+                <div class="timeline animate-on-scroll">
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 1</div>
+                        <h4 class="timeline-title">Install Claude Code</h4>
+                        <p class="timeline-text">Choose your platform and run the installation command.</p>
+                        <div class="code-block" style="margin-top: 1rem;">
+                            <div class="code-header">
+                                <span class="code-title">macOS / Linux</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <div class="code-content">
+curl -fsSL https://claude.ai/install.sh | bash
+                            </div>
+                        </div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-title">Windows (PowerShell)</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <div class="code-content">
+irm https://claude.ai/install.ps1 | iex
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 2</div>
+                        <h4 class="timeline-title">Add n8n-MCP Server to Claude Code</h4>
+                        <p class="timeline-text">Use the official n8n-mcp package from <a href="https://github.com/czlonkowski/n8n-mcp" target="_blank" style="color: var(--accent-orange);">github.com/czlonkowski/n8n-mcp</a></p>
+                        <div class="code-block" style="margin-top: 1rem;">
+                            <div class="code-header">
+                                <span class="code-title">Add MCP Server (One Command)</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <div class="code-content">
+claude mcp add-json "n8n-mcp" '{
+  "command": "npx",
+  "args": ["n8n-mcp"],
+  "env": {
+    "MCP_MODE": "stdio",
+    "LOG_LEVEL": "error",
+    "DISABLE_CONSOLE_OUTPUT": "true"
+  }
+}'
+                            </div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-header">
+                                <span class="tip-icon">⚠️</span>
+                                <span class="tip-label">Critical</span>
+                            </div>
+                            <div class="tip-content">
+                                The <code>MCP_MODE: "stdio"</code> environment variable is <strong>required</strong>. Without it, you'll see JSON parsing errors in the UI.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 3 (Optional)</div>
+                        <h4 class="timeline-title">Add n8n Instance Connection</h4>
+                        <p class="timeline-text">To manage workflows directly, add your n8n API credentials.</p>
+                        <div class="code-block" style="margin-top: 1rem;">
+                            <div class="code-header">
+                                <span class="code-title">Full Configuration with n8n API</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <div class="code-content">
+claude mcp add-json "n8n-mcp" '{
+  "command": "npx",
+  "args": ["n8n-mcp"],
+  "env": {
+    "MCP_MODE": "stdio",
+    "LOG_LEVEL": "error",
+    "DISABLE_CONSOLE_OUTPUT": "true",
+    "N8N_API_URL": "https://your-n8n-instance.com",
+    "N8N_API_KEY": "your-api-key-here"
+  }
+}'
+                            </div>
+                        </div>
+                        <div class="tip-box">
+                            <div class="tip-header">
+                                <span class="tip-icon">🔑</span>
+                                <span class="tip-label">Get your n8n API Key</span>
+                            </div>
+                            <div class="tip-content">
+                                In n8n: Click user icon → Settings → API → Create API Key. Copy it immediately — you won't see it again!
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 4</div>
+                        <h4 class="timeline-title">Verify the Connection</h4>
+                        <p class="timeline-text">Test that everything is working correctly.</p>
+                        <div class="code-block" style="margin-top: 1rem;">
+                            <div class="code-header">
+                                <span class="code-title">Test Command</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <div class="code-content">
+<span class="comment"># Navigate to your project</span>
+cd ~/your-project
+
+<span class="comment"># Start Claude Code</span>
+claude
+
+<span class="comment"># Ask Claude to search for nodes</span>
+"Search for Slack nodes in n8n"
+
+<span class="comment"># Or list your workflows (if API configured)</span>
+"Show me all active workflows in my n8n instance"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-box animate-on-scroll">
+                    <div class="warning-header">
+                        <span class="warning-icon">⚠️</span>
+                        <span class="warning-label">Important</span>
+                    </div>
+                    <div class="warning-content">
+                        Never use <code>sudo</code> when installing Claude Code. This can cause permission issues and security vulnerabilities. 
+                        If you encounter permission errors, configure npm permissions properly instead.
+                    </div>
+                </div>
+
+                <div class="analogy-box animate-on-scroll">
+                    <div class="analogy-header">
+                        <span class="analogy-icon">📊</span>
+                        <span class="analogy-title">What n8n-MCP Provides</span>
+                    </div>
+                    <div class="analogy-content">
+                        <strong>543 n8n nodes</strong> with 99% property coverage • <strong>2,646 real-world examples</strong> from templates • 
+                        <strong>2,709 workflow templates</strong> searchable by task • <strong>AI Agent validation</strong> for LangChain workflows • 
+                        Average query time: <span class="analogy-highlight">~12ms</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 7: n8n AI Built-in -->
+        <section class="slide" style="background: radial-gradient(ellipse at top left, rgba(6, 182, 212, 0.08) 0%, transparent 70%), var(--bg-primary);">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">06 — The Native Option</div>
+                    <h2 class="section-title">n8n AI: Built-in Intelligence</h2>
+                    <p class="section-subtitle">No setup required — AI that lives inside n8n</p>
+                </div>
+
+                <div class="card-grid animate-on-scroll">
+                    <div class="card">
+                        <div class="card-icon cyan">🎯</div>
+                        <h3 class="card-title">AI Agent Node</h3>
+                        <p class="card-text">The central orchestrator that connects to LLMs, manages context, and uses tools. Support for OpenAI, Claude, Gemini, and DeepSeek.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon green">🔗</div>
+                        <h3 class="card-title">LangChain Integration</h3>
+                        <p class="card-text">Built-in support for LangChain components including memory modules, vector stores, and tool chains.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple">📊</div>
+                        <h3 class="card-title">Memory Types</h3>
+                        <p class="card-text">Context-aware applications with simple memory, buffer memory, and external database integration for persistent memory.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon pink">🛠️</div>
+                        <h3 class="card-title">Tool Integration</h3>
+                        <p class="card-text">Connect agents to 500+ integrations including weather APIs, databases, web scrapers, and custom HTTP endpoints.</p>
+                    </div>
+                </div>
+
+                <div class="demo-container animate-on-scroll">
+                    <div class="demo-tabs">
+                        <button class="demo-tab active" onclick="showAgentPanel('tools')">Tools Agent</button>
+                        <button class="demo-tab" onclick="showAgentPanel('conversational')">Conversational Agent</button>
+                        <button class="demo-tab" onclick="showAgentPanel('plan')">Plan & Execute</button>
+                    </div>
+                    <div class="demo-content">
+                        <div class="demo-panel active" id="agent-tools">
+                            <h4 style="margin-bottom: 1rem;">Tools Agent — The Swiss Army Knife</h4>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                                Can decide which tools to use based on the conversation context. Perfect for building 
+                                assistants that can check weather, query databases, send emails, and more.
+                            </p>
+                            <div class="workflow-diagram" style="padding: 1rem;">
+                                <div class="workflow-node">
+                                    <div class="workflow-node-icon">💬</div>
+                                    <div class="workflow-node-label">Chat Trigger</div>
+                                </div>
+                                <div class="workflow-arrow">→</div>
+                                <div class="workflow-node" style="border-color: var(--accent-purple);">
+                                    <div class="workflow-node-icon">🤖</div>
+                                    <div class="workflow-node-label">AI Agent</div>
+                                </div>
+                                <div class="workflow-arrow">→</div>
+                                <div class="workflow-node">
+                                    <div class="workflow-node-icon">🔧</div>
+                                    <div class="workflow-node-label">Tools (APIs)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="demo-panel" id="agent-conversational">
+                            <h4 style="margin-bottom: 1rem;">Conversational Agent — The Thoughtful Companion</h4>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                                Maintains context across interactions using memory modules. Ideal for customer support bots, 
+                                personal assistants, and any use case requiring conversation history.
+                            </p>
+                            <div class="workflow-diagram" style="padding: 1rem;">
+                                <div class="workflow-node">
+                                    <div class="workflow-node-icon">💬</div>
+                                    <div class="workflow-node-label">Chat Trigger</div>
+                                </div>
+                                <div class="workflow-arrow">→</div>
+                                <div class="workflow-node" style="border-color: var(--accent-green);">
+                                    <div class="workflow-node-icon">🧠</div>
+                                    <div class="workflow-node-label">Memory</div>
+                                </div>
+                                <div class="workflow-arrow">→</div>
+                                <div class="workflow-node" style="border-color: var(--accent-purple);">
+                                    <div class="workflow-node-icon">🤖</div>
+                                    <div class="workflow-node-label">Agent</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="demo-panel" id="agent-plan">
+                            <h4 style="margin-bottom: 1rem;">Plan & Execute Agent — The Strategic Thinker</h4>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                                Breaks complex tasks into steps, plans the approach, then executes. Best for multi-step 
+                                operations like research tasks, data analysis, or content creation pipelines.
+                            </p>
+                            <div class="workflow-diagram" style="padding: 1rem;">
+                                <div class="workflow-node">
+                                    <div class="workflow-node-icon">📝</div>
+                                    <div class="workflow-node-label">Task Input</div>
+                                </div>
+                                <div class="workflow-arrow">→</div>
+                                <div class="workflow-node" style="border-color: var(--accent-orange);">
+                                    <div class="workflow-node-icon">📋</div>
+                                    <div class="workflow-node-label">Planner</div>
+                                </div>
+                                <div class="workflow-arrow">→</div>
+                                <div class="workflow-node" style="border-color: var(--accent-cyan);">
+                                    <div class="workflow-node-icon">⚡</div>
+                                    <div class="workflow-node-label">Executor</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-box animate-on-scroll">
+                    <div class="warning-header">
+                        <span class="warning-icon">📌</span>
+                        <span class="warning-label">Key Limitation</span>
+                    </div>
+                    <div class="warning-content">
+                        n8n's conversational agents lose all context when a workflow ends. For persistent memory, 
+                        you'll need to integrate external databases like PostgreSQL — adding complexity compared to 
+                        specialized frameworks. This is where Claude Code and Cursor excel.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 8: Comprehensive Comparison -->
+        <section class="slide" id="comparison">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">07 — Data-Driven Analysis</div>
+                    <h2 class="section-title">Platform Comparison Matrix</h2>
+                    <p class="section-subtitle">Making the right choice for your workflow</p>
+                </div>
+
+                <div class="chart-container animate-on-scroll">
+                    <h4 class="chart-title">Capability Scores (Based on Production Testing)</h4>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Workflow Accuracy</span>
+                            <div class="bar-track">
+                                <div class="bar-fill orange" style="width: 95%;"></div>
+                            </div>
+                            <span class="bar-value">95%</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label" style="color: var(--accent-purple); font-size: 0.85rem; padding-left: 1rem;">Cursor AI + MCP</span>
+                            <div class="bar-track">
+                                <div class="bar-fill purple" style="width: 95%;"></div>
+                            </div>
+                            <span class="bar-value" style="color: var(--accent-purple);">★★★★★</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label" style="color: var(--accent-orange); font-size: 0.85rem; padding-left: 1rem;">Claude Code + MCP</span>
+                            <div class="bar-track">
+                                <div class="bar-fill orange" style="width: 95%;"></div>
+                            </div>
+                            <span class="bar-value" style="color: var(--accent-orange);">★★★★★</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label" style="color: var(--text-secondary); font-size: 0.85rem; padding-left: 1rem;">n8n AI (Built-in)</span>
+                            <div class="bar-track">
+                                <div class="bar-fill cyan" style="width: 70%;"></div>
+                            </div>
+                            <span class="bar-value" style="color: var(--accent-cyan);">★★★☆☆</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;" class="animate-on-scroll">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th style="color: var(--accent-purple);">Cursor AI ⭐</th>
+                                <th style="color: var(--accent-orange);">Claude Code ⭐</th>
+                                <th style="color: var(--accent-cyan);">n8n AI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Technical Skill Required</td>
+                                <td><span class="badge good">Intermediate</span></td>
+                                <td><span class="badge moderate">Advanced</span></td>
+                                <td><span class="badge excellent">Beginner</span></td>
+                            </tr>
+                            <tr>
+                                <td>n8n Node Knowledge</td>
+                                <td><span class="badge excellent">545+ Nodes</span></td>
+                                <td><span class="badge excellent">545+ Nodes</span></td>
+                                <td><span class="badge good">Template-based</span></td>
+                            </tr>
+                            <tr>
+                                <td>Visual Development</td>
+                                <td>
+                                    <div class="rating">
+                                        <span class="rating-dot filled purple"></span>
+                                        <span class="rating-dot filled purple"></span>
+                                        <span class="rating-dot filled purple"></span>
+                                        <span class="rating-dot filled purple"></span>
+                                        <span class="rating-dot filled purple"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating">
+                                        <span class="rating-dot filled orange"></span>
+                                        <span class="rating-dot filled orange"></span>
+                                        <span class="rating-dot"></span>
+                                        <span class="rating-dot"></span>
+                                        <span class="rating-dot"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="rating">
+                                        <span class="rating-dot filled cyan"></span>
+                                        <span class="rating-dot filled cyan"></span>
+                                        <span class="rating-dot filled cyan"></span>
+                                        <span class="rating-dot filled cyan"></span>
+                                        <span class="rating-dot filled cyan"></span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Tab Completion</td>
+                                <td><span class="badge excellent">Industry-Leading</span></td>
+                                <td><span class="badge good">Good</span></td>
+                                <td><span class="badge limited">N/A</span></td>
+                            </tr>
+                            <tr>
+                                <td>Autonomous Execution</td>
+                                <td><span class="badge good">Semi-Auto</span></td>
+                                <td><span class="badge excellent">Full Autonomy</span></td>
+                                <td><span class="badge moderate">Manual Steps</span></td>
+                            </tr>
+                            <tr>
+                                <td>Team Collaboration</td>
+                                <td><span class="badge excellent">Excellent</span></td>
+                                <td><span class="badge good">Git-Based</span></td>
+                                <td><span class="badge good">Built-in</span></td>
+                            </tr>
+                            <tr>
+                                <td>Learning Curve</td>
+                                <td><span class="badge excellent">Gentle</span></td>
+                                <td><span class="badge moderate">Steep</span></td>
+                                <td><span class="badge excellent">Easiest</span></td>
+                            </tr>
+                            <tr>
+                                <td>Iterative Development</td>
+                                <td><span class="badge excellent">Best-in-Class</span></td>
+                                <td><span class="badge good">Good</span></td>
+                                <td><span class="badge moderate">Manual</span></td>
+                            </tr>
+                            <tr>
+                                <td>Pricing Model</td>
+                                <td>$20/mo Pro Plan</td>
+                                <td>API Usage / Claude Max</td>
+                                <td>Included in n8n</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="chart-container animate-on-scroll" style="margin-top: 2rem;">
+                    <h4 class="chart-title">Time to Build a Production Workflow</h4>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Manual (No AI)</span>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width: 100%; background: #6b7280;"></div>
+                            </div>
+                            <span class="bar-value">45 min</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">n8n AI</span>
+                            <div class="bar-track">
+                                <div class="bar-fill cyan" style="width: 44%;"></div>
+                            </div>
+                            <span class="bar-value">20 min</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Cursor + MCP</span>
+                            <div class="bar-track">
+                                <div class="bar-fill purple" style="width: 11%;"></div>
+                            </div>
+                            <span class="bar-value">5 min</span>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Claude Code + MCP</span>
+                            <div class="bar-track">
+                                <div class="bar-fill orange" style="width: 9%;"></div>
+                            </div>
+                            <span class="bar-value">4 min</span>
+                        </div>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 1rem; text-align: center;">
+                        * Cursor excels for iterative refinement; Claude Code for one-shot generation. Both dramatically outperform alternatives.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9: Pros and Cons -->
+        <section class="slide" style="background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.05) 0%, transparent 70%), var(--bg-primary);">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">08 — Honest Assessment</div>
+                    <h2 class="section-title">Pros & Cons Deep Dive</h2>
+                    <p class="section-subtitle">Every tool has trade-offs — here's what to expect</p>
+                </div>
+
+                <div class="accordion animate-on-scroll">
+                    <div class="accordion-item active">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span class="accordion-title">
+                                <span style="color: var(--accent-purple);">💜</span> Cursor AI + MCP
+                            </span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="pros-cons">
+                                <div class="pros-list">
+                                    <div class="list-header">
+                                        <span class="list-header-icon">✅</span>
+                                        <h3>Advantages</h3>
+                                    </div>
+                                    <ul class="list-items">
+                                        <li>Industry-leading tab completion accuracy</li>
+                                        <li>Visual IDE — best developer experience</li>
+                                        <li>Best-in-class iterative refinement</li>
+                                        <li>Multi-file context understanding</li>
+                                        <li>Excellent for team collaboration</li>
+                                        <li>Figma and design file integration</li>
+                                        <li>Fast workflow generation with visual feedback</li>
+                                    </ul>
+                                </div>
+                                <div class="cons-list">
+                                    <div class="list-header">
+                                        <span class="list-header-icon">❌</span>
+                                        <h3>Limitations</h3>
+                                    </div>
+                                    <ul class="list-items">
+                                        <li>Requires downloading an IDE</li>
+                                        <li>Monthly subscription ($20/mo Pro)</li>
+                                        <li>Can be resource-intensive</li>
+                                        <li>Requires some hands-on guidance</li>
+                                        <li>Learning MCP configuration takes time</li>
+                                        <li>Some features still in beta</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span class="accordion-title">
+                                <span style="color: var(--accent-orange);">🧡</span> Claude Code + MCP
+                            </span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="pros-cons">
+                                <div class="pros-list">
+                                    <div class="list-header">
+                                        <span class="list-header-icon">✅</span>
+                                        <h3>Advantages</h3>
+                                    </div>
+                                    <ul class="list-items">
+                                        <li>Fully autonomous operation</li>
+                                        <li>Full codebase understanding — not just n8n</li>
+                                        <li>Git integration with parallel agents</li>
+                                        <li>Excellent MCP accuracy (98% first-try)</li>
+                                        <li>Works from any terminal — no IDE required</li>
+                                        <li>Great for complex multi-step workflows</li>
+                                        <li>Fast one-shot workflow generation</li>
+                                    </ul>
+                                </div>
+                                <div class="cons-list">
+                                    <div class="list-header">
+                                        <span class="list-header-icon">❌</span>
+                                        <h3>Limitations</h3>
+                                    </div>
+                                    <ul class="list-items">
+                                        <li>Steeper learning curve</li>
+                                        <li>Requires terminal familiarity</li>
+                                        <li>API costs can add up quickly</li>
+                                        <li>No visual preview of workflows</li>
+                                        <li>Overkill for simple automation</li>
+                                        <li>Requires Node.js environment setup</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span class="accordion-title">
+                                <span style="color: var(--accent-cyan);">💎</span> n8n AI (Built-in)
+                            </span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="pros-cons">
+                                <div class="pros-list">
+                                    <div class="list-header">
+                                        <span class="list-header-icon">✅</span>
+                                        <h3>Advantages</h3>
+                                    </div>
+                                    <ul class="list-items">
+                                        <li>Zero setup — it's already in n8n</li>
+                                        <li>Visual drag-and-drop interface</li>
+                                        <li>Perfect for non-technical users</li>
+                                        <li>Templates for common use cases</li>
+                                        <li>Integrated with 500+ apps</li>
+                                        <li>LangChain support out-of-the-box</li>
+                                        <li>Included in n8n pricing</li>
+                                    </ul>
+                                </div>
+                                <div class="cons-list">
+                                    <div class="list-header">
+                                        <span class="list-header-icon">❌</span>
+                                        <h3>Limitations</h3>
+                                    </div>
+                                    <ul class="list-items">
+                                        <li>No persistent memory across sessions</li>
+                                        <li>Limited autonomous reasoning</li>
+                                        <li>Context loss in complex workflows</li>
+                                        <li>Token limits restrict processing</li>
+                                        <li>External database needed for memory</li>
+                                        <li>Less accurate than MCP-powered options</li>
+                                        <li>Not suitable for mission-critical tasks</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 10: Use Cases -->
+        <section class="slide" id="use-cases">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">09 — When to Use What</div>
+                    <h2 class="section-title">Use Case Decision Guide</h2>
+                    <p class="section-subtitle">Match your workflow needs to the right tool</p>
+                </div>
+
+                <div class="use-case-grid animate-on-scroll">
+                    <div class="use-case-card">
+                        <div class="use-case-header" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);">
+                            <span class="use-case-badge cursor">Cursor AI</span>
+                            <h4 class="use-case-title">Iterative Workflow Development</h4>
+                        </div>
+                        <div class="use-case-body">
+                            <p class="use-case-description">
+                                When you're actively developing and tweaking workflows, need visual 
+                                feedback, and want AI assistance while seeing your code.
+                            </p>
+                            <ul class="use-case-features">
+                                <li>Rapid prototyping with instant preview</li>
+                                <li>Team collaboration on workflows</li>
+                                <li>Learning n8n with AI guidance</li>
+                                <li>Converting designs to workflows</li>
+                                <li>Documentation generation</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="use-case-card">
+                        <div class="use-case-header" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);">
+                            <span class="use-case-badge cursor">Cursor AI</span>
+                            <h4 class="use-case-title">Full-Stack Projects with n8n Backend</h4>
+                        </div>
+                        <div class="use-case-body">
+                            <p class="use-case-description">
+                                Building applications where n8n handles backend automation while 
+                                you develop frontend components alongside.
+                            </p>
+                            <ul class="use-case-features">
+                                <li>React/Vue apps with n8n webhooks</li>
+                                <li>API development and testing</li>
+                                <li>Database integration workflows</li>
+                                <li>Multi-language projects</li>
+                                <li>Component-driven development</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="use-case-card">
+                        <div class="use-case-header" style="background: linear-gradient(135deg, rgba(255, 107, 53, 0.15) 0%, rgba(236, 72, 153, 0.15) 100%);">
+                            <span class="use-case-badge claude">Claude Code</span>
+                            <h4 class="use-case-title">Complex Automation Pipelines</h4>
+                        </div>
+                        <div class="use-case-body">
+                            <p class="use-case-description">
+                                Building enterprise-grade workflows with multiple integrations, error handling, 
+                                and custom logic that spans across your codebase.
+                            </p>
+                            <ul class="use-case-features">
+                                <li>Multi-step data processing pipelines</li>
+                                <li>Custom API integrations with error recovery</li>
+                                <li>Workflows requiring code review and testing</li>
+                                <li>CI/CD automation with GitHub Actions</li>
+                                <li>Full-stack application automation</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="use-case-card">
+                        <div class="use-case-header" style="background: linear-gradient(135deg, rgba(255, 107, 53, 0.15) 0%, rgba(236, 72, 153, 0.15) 100%);">
+                            <span class="use-case-badge claude">Claude Code</span>
+                            <h4 class="use-case-title">Autonomous Workflow Generation</h4>
+                        </div>
+                        <div class="use-case-body">
+                            <p class="use-case-description">
+                                When you need hands-off workflow creation — describe what you want 
+                                and let AI build it autonomously from start to finish.
+                            </p>
+                            <ul class="use-case-features">
+                                <li>One-shot complex workflow creation</li>
+                                <li>Terminal-first development workflow</li>
+                                <li>Git-integrated automation projects</li>
+                                <li>Debugging existing workflows</li>
+                                <li>Batch workflow generation</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="use-case-card">
+                        <div class="use-case-header" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(16, 185, 129, 0.15) 100%);">
+                            <span class="use-case-badge n8n">n8n AI</span>
+                            <h4 class="use-case-title">Quick Business Automations</h4>
+                        </div>
+                        <div class="use-case-body">
+                            <p class="use-case-description">
+                                Simple automations that don't require coding expertise — perfect for 
+                                business users who want AI-powered workflows without technical overhead.
+                            </p>
+                            <ul class="use-case-features">
+                                <li>Email triage and auto-responses</li>
+                                <li>Social media content scheduling</li>
+                                <li>CRM data enrichment</li>
+                                <li>Lead qualification chatbots</li>
+                                <li>Basic data transformations</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="use-case-card">
+                        <div class="use-case-header" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(16, 185, 129, 0.15) 100%);">
+                            <span class="use-case-badge n8n">n8n AI</span>
+                            <h4 class="use-case-title">AI-Powered Assistants</h4>
+                        </div>
+                        <div class="use-case-body">
+                            <p class="use-case-description">
+                                Building conversational agents that live inside your messaging 
+                                platforms and respond to user queries with AI intelligence.
+                            </p>
+                            <ul class="use-case-features">
+                                <li>Telegram/Slack chatbots</li>
+                                <li>Customer support agents</li>
+                                <li>FAQ automation</li>
+                                <li>Appointment scheduling bots</li>
+                                <li>Document Q&A assistants</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analogy-box animate-on-scroll" style="margin-top: 3rem;">
+                    <div class="analogy-header">
+                        <span class="analogy-icon">🎯</span>
+                        <span class="analogy-title">The Decision Framework</span>
+                    </div>
+                    <div class="analogy-content">
+                        Ask yourself three questions: <br><br>
+                        1️⃣ <span class="analogy-highlight">"How do I prefer to work?"</span> → Visual IDE = Cursor, Terminal/CLI = Claude Code, No-code = n8n AI<br><br>
+                        2️⃣ <span class="analogy-highlight">"Do I need to iterate and refine?"</span> → Yes = Cursor (best for refinement), One-shot = Claude Code, Simple = n8n AI<br><br>
+                        3️⃣ <span class="analogy-highlight">"What's my comfort with AI tools?"</span> → IDE power-user = Cursor, CLI power-user = Claude Code, Beginner = n8n AI
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 11: Interactive Example -->
+        <section class="slide" style="background: radial-gradient(ellipse at bottom, rgba(255, 107, 53, 0.08) 0%, transparent 70%), var(--bg-primary);">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">10 — Live Example</div>
+                    <h2 class="section-title">Building a Workflow: Step by Step</h2>
+                    <p class="section-subtitle">See how each platform handles the same task</p>
+                </div>
+
+                <div class="demo-container animate-on-scroll">
+                    <div class="demo-tabs">
+                        <button class="demo-tab active" onclick="showExamplePanel('cursor')">Cursor AI</button>
+                        <button class="demo-tab" onclick="showExamplePanel('claude')">Claude Code</button>
+                        <button class="demo-tab" onclick="showExamplePanel('n8n')">n8n AI</button>
+                    </div>
+                    <div class="demo-content">
+                        <div class="demo-panel active" id="example-cursor">
+                            <h4 style="color: var(--accent-purple); margin-bottom: 1rem;">Task: Create an HackerNews to Slack Alert Workflow</h4>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-title">Cursor IDE Chat (Cmd+L)</span>
+                                </div>
+                                <div class="code-content">
+<span class="comment">// Open Cursor and press Cmd+L</span>
+
+<span class="comment">// Your prompt:</span>
+> @n8n Create a workflow that monitors HackerNews for 
+  AI automation posts with scores above 100, then sends 
+  to Slack with formatted message.
+
+<span class="comment">// Cursor accesses MCP and shows:</span>
+<span class="keyword">🔍 Accessing n8n MCP server...</span>
+<span class="keyword">📚 Loading node documentation...</span>
+<span class="keyword">Found: n8n-nodes-base.hackerNews</span>
+<span class="keyword">Found: n8n-nodes-base.slack</span>
+
+<span class="comment">// Cursor generates code with inline suggestions</span>
+<span class="comment">// You see the JSON being built in real-time</span>
+<span class="comment">// Tab to accept each suggestion, tweak as needed</span>
+
+<span class="string">✓ Workflow generated and saved</span>
+<span class="string">✓ Visual diff shows exactly what changed</span>
+<span class="string">✓ Easy to iterate and refine</span>
+
+<span class="comment">// Time: 4 minutes | Accuracy: 98%</span>
+<span class="comment">// Best for: Iterative refinement, visual feedback</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="demo-panel" id="example-claude">
+                            <h4 style="color: var(--accent-orange); margin-bottom: 1rem;">Task: Create an HackerNews to Slack Alert Workflow</h4>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-title">Terminal Session</span>
+                                </div>
+                                <div class="code-content">
+<span class="comment"># Start Claude Code in your project</span>
+$ cd ~/my-automations
+$ claude
+
+<span class="comment"># Your prompt to Claude:</span>
+> Create an n8n workflow that monitors HackerNews for posts 
+  mentioning "AI automation", scores above 100, and sends 
+  a formatted Slack message with the title, URL, and score.
+
+<span class="comment"># Claude's response:</span>
+<span class="keyword">Analyzing n8n MCP documentation...</span>
+<span class="keyword">Found: n8n-nodes-base.hackerNews</span>
+<span class="keyword">Found: n8n-nodes-base.slack</span>
+<span class="keyword">Found: 23 similar workflow examples</span>
+
+<span class="string">✓ Created workflow: hackernews-slack-alerts.json</span>
+<span class="string">✓ Configured scheduleTrigger (every 15 minutes)</span>
+<span class="string">✓ Added HackerNews node with score filter</span>
+<span class="string">✓ Added Slack node with formatted message</span>
+
+<span class="comment"># Time: 4 minutes | Accuracy: 98%</span>
+<span class="comment"># Best for: Autonomous execution, complex tasks</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="demo-panel" id="example-n8n">
+                            <h4 style="color: var(--accent-cyan); margin-bottom: 1rem;">Task: Create an HackerNews to Slack Alert Workflow</h4>
+                            <div class="code-block">
+                                <div class="code-header">
+                                    <span class="code-title">n8n Visual Editor</span>
+                                </div>
+                                <div class="code-content">
+<span class="comment">// Open n8n and create new workflow</span>
+
+<span class="comment">// Step 1: Add AI Agent Node</span>
+<span class="keyword">→ Drag "AI Agent" to canvas</span>
+<span class="keyword">→ Connect to OpenAI/Claude model</span>
+
+<span class="comment">// Step 2: Configure system prompt</span>
+"You are an n8n workflow assistant. Help me monitor 
+HackerNews and send Slack alerts."
+
+<span class="comment">// Step 3: Add tools</span>
+<span class="keyword">→ Add HackerNews tool (read-only)</span>
+<span class="keyword">→ Add Slack tool (send messages)</span>
+
+<span class="comment">// Step 4: Configure each node manually</span>
+<span class="keyword">→ HackerNews: Set operation to "getAll"</span>
+<span class="keyword">→ Slack: Configure webhook URL</span>
+<span class="keyword">→ Add IF node for score filter</span>
+
+<span class="string">✓ Workflow requires manual node configuration</span>
+<span class="string">✓ No code needed but more clicks</span>
+
+<span class="comment">// Time: 20 minutes | May need iterations</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tip-box animate-on-scroll">
+                    <div class="tip-header">
+                        <span class="tip-icon">🚀</span>
+                        <span class="tip-label">Pro Tip</span>
+                    </div>
+                    <div class="tip-content">
+                        <strong>For maximum productivity:</strong> Use Cursor or Claude Code for initial workflow generation, 
+                        then open the JSON in n8n's visual editor for fine-tuning and testing. Cursor excels at iterative 
+                        refinement while Claude Code shines for autonomous complex tasks — both dramatically outperform manual work.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 12: Best Practices -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">11 — Expert Tips</div>
+                    <h2 class="section-title">Best Practices for AI + n8n</h2>
+                    <p class="section-subtitle">Lessons learned from production deployments</p>
+                </div>
+
+                <div class="card-grid animate-on-scroll">
+                    <div class="card">
+                        <div class="card-icon orange">1️⃣</div>
+                        <h3 class="card-title">Start with Clear Prompts</h3>
+                        <p class="card-text">Be specific about your requirements. Instead of "create a data pipeline," say "create a workflow that fetches data from Airtable every hour, transforms it to match our PostgreSQL schema, and upserts records."</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple">2️⃣</div>
+                        <h3 class="card-title">Use MCP's Search Feature</h3>
+                        <p class="card-text">Before building, use <code>search_nodes</code> with <code>includeExamples: true</code> to find real-world configurations. This gives AI concrete patterns to follow.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon cyan">3️⃣</div>
+                        <h3 class="card-title">Validate Before Deploying</h3>
+                        <p class="card-text">Always test AI-generated workflows with sample data before production. Even 95% accuracy means 1 in 20 workflows might need adjustment.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon green">4️⃣</div>
+                        <h3 class="card-title">Version Control Your Workflows</h3>
+                        <p class="card-text">Export workflow JSON to Git. This enables AI assistants to understand your workflow history and makes rollbacks easy.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon pink">5️⃣</div>
+                        <h3 class="card-title">Leverage Multi-Instance Support</h3>
+                        <p class="card-text">Configure MCP for multiple n8n environments (dev, staging, prod). This lets AI help you manage workflows across your entire infrastructure.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon orange">6️⃣</div>
+                        <h3 class="card-title">Document with AI</h3>
+                        <p class="card-text">Ask Claude Code or Cursor to generate CLAUDE.md files for your workflows. These become context for future AI interactions.</p>
+                    </div>
+                </div>
+
+                <div class="warning-box animate-on-scroll" style="margin-top: 2rem;">
+                    <div class="warning-header">
+                        <span class="warning-icon">🔐</span>
+                        <span class="warning-label">Security Reminder</span>
+                    </div>
+                    <div class="warning-content">
+                        <strong>Never commit API keys to version control.</strong> Use environment variables for n8n credentials. 
+                        The MCP server reads from environment variables, keeping your secrets safe while still enabling 
+                        AI access to your workflows.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 13: Summary -->
+        <section class="slide" style="background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.1) 0%, transparent 50%), var(--bg-primary);">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll" style="text-align: center;">
+                    <div class="section-number">12 — Key Takeaways</div>
+                    <h2 class="section-title">Choosing Your Path</h2>
+                    <p class="section-subtitle" style="margin: 0 auto;">The right tool depends on your context, not just the task</p>
+                </div>
+
+                <div class="card-grid animate-on-scroll" style="margin-top: 3rem;">
+                    <div class="card" style="text-align: center; border-color: rgba(139, 92, 246, 0.4);">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">💜</div>
+                        <h3 class="card-title" style="color: var(--accent-purple);">Choose Cursor AI If...</h3>
+                        <p class="card-text" style="text-align: left;">
+                            ✓ You prefer visual IDE workflows<br>
+                            ✓ Need iterative refinement with feedback<br>
+                            ✓ Want industry-leading tab completion<br>
+                            ✓ Team collaboration is important<br>
+                            ✓ Best-in-class developer experience
+                        </p>
+                    </div>
+                    <div class="card" style="text-align: center; border-color: rgba(255, 107, 53, 0.4);">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🧡</div>
+                        <h3 class="card-title" style="color: var(--accent-orange);">Choose Claude Code If...</h3>
+                        <p class="card-text" style="text-align: left;">
+                            ✓ You're comfortable in the terminal<br>
+                            ✓ Need autonomous, hands-off execution<br>
+                            ✓ Building complex multi-step workflows<br>
+                            ✓ Working with existing codebases<br>
+                            ✓ Prefer CLI-first development
+                        </p>
+                    </div>
+                    <div class="card" style="text-align: center; border-color: rgba(6, 182, 212, 0.4);">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">💎</div>
+                        <h3 class="card-title" style="color: var(--accent-cyan);">Choose n8n AI If...</h3>
+                        <p class="card-text" style="text-align: left;">
+                            ✓ You're new to automation<br>
+                            ✓ No coding experience required<br>
+                            ✓ Simple, straightforward workflows<br>
+                            ✓ Want to stay in one interface<br>
+                            ✓ Cost is a major constraint
+                        </p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 4rem;" class="animate-on-scroll">
+                    <p style="font-size: 1.3rem; color: var(--text-secondary); margin-bottom: 2rem;">
+                        Ready to transform your automation workflow?
+                    </p>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <a href="https://cursor.com" target="_blank" style="padding: 1rem 2rem; background: var(--gradient-2); border-radius: 8px; color: white; text-decoration: none; font-weight: 600; transition: transform 0.3s;">
+                            Download Cursor →
+                        </a>
+                        <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" style="padding: 1rem 2rem; background: var(--gradient-1); border-radius: 8px; color: white; text-decoration: none; font-weight: 600; transition: transform 0.3s;">
+                            Get Claude Code →
+                        </a>
+                        <a href="https://github.com/czlonkowski/n8n-mcp" target="_blank" style="padding: 1rem 2rem; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-primary); text-decoration: none; font-weight: 600; transition: all 0.3s;">
+                            n8n-MCP GitHub →
+                        </a>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 2rem;">
+                        Or try the hosted service: <a href="https://dashboard.n8n-mcp.com" target="_blank" style="color: var(--accent-purple);">dashboard.n8n-mcp.com</a> (Free tier: 100 calls/day)
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <h3 class="footer-title">n8n + AI Integration Guide</h3>
+            <p class="footer-text">
+                Built with ❤️ for automation enthusiasts. This presentation covers Claude Code, Cursor AI, 
+                and n8n AI integration using the Model Context Protocol (MCP).
+            </p>
+            <div class="footer-links">
+                <a href="https://n8n.io" target="_blank" class="footer-link">n8n.io</a>
+                <a href="https://cursor.com" target="_blank" class="footer-link">cursor.com</a>
+                <a href="https://claude.ai" target="_blank" class="footer-link">claude.ai</a>
+                <a href="https://github.com/czlonkowski/n8n-mcp" target="_blank" class="footer-link">n8n-mcp (GitHub)</a>
+                <a href="https://www.n8n-mcp.com" target="_blank" class="footer-link">n8n-mcp.com</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll to Section (prevents external navigation)
+        function scrollToSection(sectionId) {
+            const target = document.getElementById(sectionId);
+            if (target) {
+                const navHeight = document.querySelector('.nav').offsetHeight;
+                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+                
+                window.scrollTo({
+                    top: targetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const btn = document.querySelector('.mobile-menu-btn');
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('mobileMenuOverlay');
+            
+            btn.classList.toggle('active');
+            menu.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            // Prevent body scroll when menu is open
+            document.body.style.overflow = menu.classList.contains('active') ? 'hidden' : '';
+        }
+
+        // Close mobile menu on resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                const btn = document.querySelector('.mobile-menu-btn');
+                const menu = document.getElementById('mobileMenu');
+                const overlay = document.getElementById('mobileMenuOverlay');
+                
+                btn.classList.remove('active');
+                menu.classList.remove('active');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // Progress Bar
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        // Scroll Animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Demo Panel Switching
+        function showDemoPanel(panel) {
+            document.querySelectorAll('#demo-old, #demo-new').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector(`#demo-${panel}`).classList.add('active');
+            
+            document.querySelectorAll('.demo-tabs .demo-tab').forEach((tab, index) => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Agent Panel Switching
+        function showAgentPanel(panel) {
+            document.querySelectorAll('#agent-tools, #agent-conversational, #agent-plan').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector(`#agent-${panel}`).classList.add('active');
+            
+            const tabs = document.querySelectorAll('.demo-container:nth-of-type(2) .demo-tabs .demo-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Example Panel Switching
+        function showExamplePanel(panel) {
+            document.querySelectorAll('#example-claude, #example-cursor, #example-n8n').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector(`#example-${panel}`).classList.add('active');
+            
+            event.target.parentElement.querySelectorAll('.demo-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Accordion
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            const isActive = item.classList.contains('active');
+            
+            // Close all accordions
+            document.querySelectorAll('.accordion-item').forEach(acc => {
+                acc.classList.remove('active');
+            });
+            
+            // Open clicked one if it wasn't active
+            if (!isActive) {
+                item.classList.add('active');
+            }
+        }
+
+        // Copy Code
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block');
+            const code = codeBlock.querySelector('.code-content').textContent;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                button.textContent = 'Copied!';
+                button.style.background = 'var(--accent-green)';
+                button.style.borderColor = 'var(--accent-green)';
+                
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                    button.style.background = '';
+                    button.style.borderColor = '';
+                }, 2000);
+            });
+        }
+
+        // Animate bars on scroll
+        const barObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const bars = entry.target.querySelectorAll('.bar-fill');
+                    bars.forEach(bar => {
+                        const width = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => {
+                            bar.style.width = width;
+                        }, 100);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.chart-container').forEach(chart => {
+            barObserver.observe(chart);
+        });
+    </script>
+</body>
+</html>
