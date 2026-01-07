@@ -2164,6 +2164,149 @@
             </div>
         </section>
 
+        <!-- Slide 5b: Cursor Full API Access -->
+        <section class="slide" style="background: radial-gradient(ellipse at top left, rgba(139, 92, 246, 0.1) 0%, transparent 50%), var(--bg-primary);">
+            <div class="slide-content">
+                <div class="section-header animate-on-scroll">
+                    <div class="section-number">04b — Full Workflow Access</div>
+                    <h2 class="section-title">Cursor + n8n: Full API Integration</h2>
+                    <p class="section-subtitle">Access ALL workflows — active, inactive, and drafts</p>
+                </div>
+
+                <div class="tip-box animate-on-scroll" style="border-color: rgba(255, 107, 53, 0.5); margin-bottom: 2rem;">
+                    <div class="tip-header">
+                        <span class="tip-icon">⚡</span>
+                        <span class="tip-label">Why This Method?</span>
+                    </div>
+                    <div class="tip-content">
+                        <div style="overflow-x: auto;">
+                            <table class="comparison-table" style="margin: 1rem 0;">
+                                <thead>
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Access Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Instance-level MCP (built-in)</td>
+                                        <td><span class="badge moderate">Only workflows with MCP access enabled</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>@cmwen/min-n8n-mcp</strong> (this guide)</td>
+                                        <td><span class="badge excellent">ALL workflows via REST API — full CRUD</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline animate-on-scroll">
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 1</div>
+                        <h4 class="timeline-title">Create an n8n API Key</h4>
+                        <p class="timeline-text">Generate an API key from your n8n instance (v1.62.0+).</p>
+                        <div class="tip-box">
+                            <div class="tip-header">
+                                <span class="tip-icon">🔑</span>
+                                <span class="tip-label">How to Create</span>
+                            </div>
+                            <div class="tip-content">
+                                1. Log into your n8n instance<br>
+                                2. Go to <strong>Settings</strong> → <strong>n8n API</strong><br>
+                                3. Click <strong>Create an API Key</strong><br>
+                                4. Name it (e.g., "Cursor MCP") and <strong>copy the key</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 2</div>
+                        <h4 class="timeline-title">Configure Cursor MCP</h4>
+                        <p class="timeline-text">Add the min-n8n-mcp server to your Cursor configuration.</p>
+                        <div class="code-block" style="margin-top: 1rem;">
+                            <div class="code-header">
+                                <span class="code-title">~/.cursor/mcp.json (Full API Access)</span>
+                                <button class="code-copy" onclick="copyCode(this)">Copy</button>
+                            </div>
+                            <div class="code-content">
+{
+  "<span class="property">mcpServers</span>": {
+    "<span class="property">n8n</span>": {
+      "<span class="property">command</span>": "<span class="string">npx</span>",
+      "<span class="property">args</span>": ["<span class="string">-y</span>", "<span class="string">@cmwen/min-n8n-mcp</span>"],
+      "<span class="property">env</span>": {
+        "<span class="property">N8N_API_URL</span>": "<span class="string">https://your-n8n-instance.com</span>",
+        "<span class="property">N8N_API_TOKEN</span>": "<span class="string">your-api-key-here</span>"
+      }
+    }
+  }
+}
+                            </div>
+                        </div>
+                        <p class="timeline-text" style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                            Replace <code>your-n8n-instance.com</code> with your n8n URL (no trailing slash) and <code>your-api-key-here</code> with your API key.
+                        </p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-step">Step 3</div>
+                        <h4 class="timeline-title">Restart & Verify</h4>
+                        <p class="timeline-text">Restart Cursor and check the MCP panel for green status.</p>
+                        <div class="tip-box">
+                            <div class="tip-header">
+                                <span class="tip-icon">✅</span>
+                                <span class="tip-label">Test Command</span>
+                            </div>
+                            <div class="tip-content">
+                                Open AI Chat (<code>Cmd+L</code>) and try: <em>"List all my n8n workflows"</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-grid animate-on-scroll" style="margin-top: 2rem;">
+                    <div class="card" style="border-color: rgba(16, 185, 129, 0.4);">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🛠️</div>
+                        <h3 class="card-title" style="color: var(--accent-cyan);">Available Operations</h3>
+                        <p class="card-text" style="font-size: 0.9rem; line-height: 1.8;">
+                            ✓ List all workflows<br>
+                            ✓ Create new workflows<br>
+                            ✓ Update existing workflows<br>
+                            ✓ Delete workflows<br>
+                            ✓ Execute workflows<br>
+                            ✓ View executions<br>
+                            ✓ Manage credentials
+                        </p>
+                    </div>
+                    <div class="card" style="border-color: rgba(239, 68, 68, 0.4);">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔧</div>
+                        <h3 class="card-title" style="color: #ef4444;">Troubleshooting</h3>
+                        <p class="card-text" style="font-size: 0.9rem; line-height: 1.8;">
+                            <strong>Tools stuck on "loading":</strong><br>
+                            • Verify n8n URL (no trailing slash)<br>
+                            • Check API key validity<br>
+                            • Ensure Node.js is in PATH<br>
+                            • Restart Cursor completely<br><br>
+                            <strong>Package not found:</strong><br>
+                            • Run <code>npm cache clean --force</code>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="analogy-box animate-on-scroll" style="margin-top: 1.5rem;">
+                    <div class="analogy-header">
+                        <span class="analogy-icon">🎯</span>
+                        <span class="analogy-title">Prerequisites</span>
+                    </div>
+                    <div class="analogy-content">
+                        <strong>Required:</strong> n8n v1.62.0+ • n8n API enabled with key • Cursor IDE • Node.js/npm installed
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Slide 6: Claude Code Setup -->
         <section class="slide" style="background: radial-gradient(ellipse at bottom right, rgba(255, 107, 53, 0.08) 0%, transparent 70%), var(--bg-primary);">
             <div class="slide-content">
